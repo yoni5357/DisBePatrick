@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  app:
+    build: ./services/app
+    container_name: poly_bot
+    depends_on:
+      - db
+      - chromadb
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/polymarket_sim
+      - CHROMA_HOST=chromadb
+      - CHROMA_PORT=8000
+      - PYTHONUNBUFFERED=1
+    restart: always
+
+  chromadb:
+    image: chromadb/chroma:0.5.3
+    container_name: poly_chroma
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+
+  db:
+    image: postgres:15-alpine
+    container_name: poly_db
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=polymarket_sim
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  postgres_data:
+  chroma_data:
